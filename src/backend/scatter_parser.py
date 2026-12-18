@@ -8,9 +8,9 @@ Supports both formats encountered in the wild:
 
 Usage
 -----
-    from src.backend.scatter_parser import parse_scatter, PartitionEntry
+    from src.backend.scatter_parser import parse_mtk_scatter, PartitionEntry
 
-    entries = parse_scatter("/path/to/MT6765_Android_scatter.txt")
+    entries = parse_mtk_scatter("/path/to/MT6765_Android_scatter.txt")
     for e in entries:
         print(e.name, hex(e.begin_addr), e.file_name)
 """
@@ -242,7 +242,7 @@ def _parse_rawprogram_xml(path: Path) -> list[PartitionEntry]:
 # Public API
 # ---------------------------------------------------------------------------
 
-def parse_scatter(path: str | Path) -> list[PartitionEntry]:
+def parse_mtk_scatter(path: str | Path) -> list[PartitionEntry]:
     """
     Parse a MediaTek scatter (.txt) or rawprogram (.xml) file and return
     a list of :class:`PartitionEntry` objects ready for the UI grid.
@@ -304,5 +304,5 @@ if __name__ == "__main__":
     if len(sys.argv) < 2:
         print("Usage: python -m src.backend.scatter_parser <scatter.txt>")
         sys.exit(1)
-    for e in parse_scatter(sys.argv[1]):
+    for e in parse_mtk_scatter(sys.argv[1]):
         print(e)

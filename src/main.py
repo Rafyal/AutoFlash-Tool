@@ -35,18 +35,22 @@ logger = logging.getLogger("autoflash")
 # Path resolution
 # ---------------------------------------------------------------------------
 
+def _resolve_base_dir() -> Path:
+    """
+    Return the workspace/bundle root directory whether running from source
+    or as a PyInstaller bundle.
+    """
+    if getattr(sys, "frozen", False):
+        return Path(sys._MEIPASS)  # type: ignore[attr-defined]
+    return Path(__file__).parent.parent
+
+
 def _resolve_tools_dir() -> Path:
     """
     Return the absolute path to the tools/ directory whether we're running
     from source or as a PyInstaller bundle.
     """
-    if getattr(sys, "frozen", False):
-        # PyInstaller sets sys._MEIPASS to the temp extraction dir
-        base = Path(sys._MEIPASS)  # type: ignore[attr-defined]
-    else:
-        # Running from source: tools/ sits next to src/
-        base = Path(__file__).parent.parent
-
+    base = _resolve_base_dir()
     tools = base / "tools"
     if not tools.exists():
         logger.warning("tools/ directory not found at %s — using system PATH for adb/fastboot", tools)
@@ -60,11 +64,13 @@ def _build_config(tools_dir: Path) -> dict:
 
     adb_path      = str(tools_dir / adb_exe)      if (tools_dir / adb_exe).exists()      else "adb"
     fastboot_path = str(tools_dir / fastboot_exe) if (tools_dir / fastboot_exe).exists() else "fastboot"
+    drivers_dir   = _resolve_base_dir() / "drivers"
 
     return {
         "adb_path":      adb_path,
         "fastboot_path": fastboot_path,
         "tools_dir":     str(tools_dir),
+        "drivers_dir":   str(drivers_dir),
     }
 
 
@@ -75,25 +81,18 @@ def _build_config(tools_dir: Path) -> dict:
 def main() -> None:
     logger.info("AutoFlash Tool starting…")
 
+    # Ensure project root is importable when invoked as `python src/main.py`
+    root_dir = str(_resolve_base_dir())
+    if root_dir not in sys.path:
+        sys.path.insert(0, root_dir)
+
     tools_dir = _resolve_tools_dir()
     config    = _build_config(tools_dir)
 
     logger.debug("adb      -> %s", config["adb_path"])
     logger.debug("fastboot -> %s", config["fastboot_path"])
 
-    # Import here so logging is configured first
-    try:
-        from src.ui.main_window import MainWindow
-    except ImportError:
-        # Allow running as `python src/main.py` from the project root
-        import importlib, importlib.util
-        spec = importlib.util.spec_from_file_location(
-            "main_window",
-            Path(__file__).parent / "ui" / "main_window.py",
-        )
-        mod = importlib.util.module_from_spec(spec)  # type: ignore[arg-type]
-        spec.loader.exec_module(mod)  # type: ignore[union-attr]
-        MainWindow = mod.MainWindow  # type: ignore[assignment]
+    from src.ui.main_window import MainWindow
 
     app = MainWindow(config=config)
     logger.info("MainWindow created — entering event loop.")
