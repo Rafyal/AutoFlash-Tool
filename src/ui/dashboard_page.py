@@ -61,7 +61,7 @@ _MODE_TONES = {
 }
 
 
-class DashboardPage(ctk.CTkScrollableFrame):
+class DashboardPage(ctk.CTkFrame):
     """Page 1 — Live Device Status, Driver Readiness, and Quick Reboot."""
 
     def __init__(self, master, *, app: "MainWindow", **kwargs):
@@ -75,11 +75,15 @@ class DashboardPage(ctk.CTkScrollableFrame):
         self._driver_rows: dict[str, tuple[StatusBadge, ctk.CTkLabel]] = {}
         self._auto_poll_job: Optional[str] = None
 
+        self._scroll = ctk.CTkScrollableFrame(self, fg_color=COLOR_BG, corner_radius=0)
+        self._scroll.pack(fill="both", expand=True)
+
         self._build()
 
     def _build(self) -> None:
+        parent = self._scroll
         # Page header
-        hdr = ctk.CTkFrame(self, fg_color="transparent")
+        hdr = ctk.CTkFrame(parent, fg_color="transparent")
         hdr.pack(fill="x", padx=4, pady=(0, 12))
         ctk.CTkLabel(hdr, text="Dashboard", font=FONT_TITLE, text_color=COLOR_TEXT).pack(side="left")
         ctk.CTkLabel(
@@ -90,7 +94,7 @@ class DashboardPage(ctk.CTkScrollableFrame):
         ).pack(side="left", padx=(12, 0), pady=(6, 0))
 
         # ── 1. Live Device Connection Card ───────────────────────────────
-        dev_card = CardFrame(self)
+        dev_card = CardFrame(parent)
         dev_card.pack(fill="x", padx=4, pady=(0, 12))
 
         dev_top = ctk.CTkFrame(dev_card, fg_color="transparent")
@@ -136,7 +140,7 @@ class DashboardPage(ctk.CTkScrollableFrame):
         self.details_lbl.grid(row=1, column=1, columnspan=3, padx=4, pady=(2, 10), sticky="ew")
 
         # ── 2. Driver Readiness Checker ──────────────────────────────────
-        drv_card = CardFrame(self)
+        drv_card = CardFrame(parent)
         drv_card.pack(fill="x", padx=4, pady=(0, 12))
 
         drv_top = ctk.CTkFrame(drv_card, fg_color="transparent")
@@ -186,7 +190,7 @@ class DashboardPage(ctk.CTkScrollableFrame):
             self._driver_rows[key] = (badge, detail)
 
         # ── 3. Quick Reboot Buttons ──────────────────────────────────────
-        rb_card = CardFrame(self)
+        rb_card = CardFrame(parent)
         rb_card.pack(fill="x", padx=4, pady=(0, 4))
 
         rb_top = ctk.CTkFrame(rb_card, fg_color="transparent")

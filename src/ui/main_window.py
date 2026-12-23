@@ -156,8 +156,6 @@ class MainWindow(_RootBase):
             "brom": BROMManagerPage(self.page_container, app=self),
             "fastboot": FastbootFlasherPage(self.page_container, app=self),
         }
-        for page in self.pages.values():
-            page.grid(row=0, column=0, sticky="nsew")
 
     def _show_page(self, key: str) -> None:
         old_page = self.pages.get(self.active_page)
@@ -167,9 +165,9 @@ class MainWindow(_RootBase):
         self.active_page = key
         for k, page in self.pages.items():
             if k == key:
-                page.tkraise()
+                page.grid(row=0, column=0, sticky="nsew")
             else:
-                page.lower()
+                page.grid_remove()
 
         for k, btn in self._nav_buttons.items():
             is_active = k == key

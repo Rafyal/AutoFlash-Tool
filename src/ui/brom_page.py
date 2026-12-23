@@ -127,10 +127,15 @@ class BROMManagerPage(ctk.CTkFrame):
         # Guided instructions & optional DA / scatter row
         self.guide_lbl = ctk.CTkLabel(
             access_card,
-            text="Connect in ADB/Fastboot or click 'Wait for BROM (from Shutdown)' to poll for 0E8D:0003.",
+            text=(
+                "Note: Hold BOTH Volume Up + Volume Down during reboot (Enter BROM) or while "
+                "plugging in from power-off (Wait for BROM), or most MTK phones will boot normally."
+            ),
             font=FONT_SMALL,
             text_color=COLOR_SUBTEXT,
             anchor="w",
+            wraplength=820,
+            justify="left",
         )
         self.guide_lbl.pack(fill="x", padx=16, pady=(0, 8))
 
@@ -299,11 +304,12 @@ class BROMManagerPage(ctk.CTkFrame):
             return
         self._stop_wait.clear()
         self.app.console.ensure_expanded()
-        self._set_waiting_ui(
-            True,
-            "Sending reboot-to-download command and listening for MediaTek BROM (0E8D:0003)…",
+        msg = (
+            "Rebooting to BROM… Hold BOTH Volume Up + Volume Down NOW as the device restarts "
+            "(listening for 0E8D:0003)…"
         )
-        self.app.log("Entering BROM from ADB/Fastboot…")
+        self._set_waiting_ui(True, msg)
+        self.app.log("Entering BROM from ADB/Fastboot — hold BOTH Volume Up + Volume Down during reboot!")
         run_in_thread(self._worker_enter_brom)
 
     def _worker_enter_brom(self) -> None:
